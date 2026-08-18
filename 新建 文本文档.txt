@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>斗罗大陆 · 武魂模拟</title>
+    <style>
+        /* 全局重置与基础样式 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #0b0907; 
+            color: #d9d0c4; 
+            font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; 
+            padding: 12px 10px 80px; 
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at 30% 20%, #1f1812 0%, #0b0907 70%);
+        }
+        #app { max-width: 720px; margin: 0 auto; }
+
+        /* 头部标题 */
+        .header {
+            background: linear-gradient(145deg, #1a150e, #120e09);
+            border: 2px solid #8a7a5a;
+            border-radius: 16px;
+            padding: 18px 16px 12px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: 0 0 40px rgba(184, 148, 75, 0.08);
+        }
+        .header h1 { font-size: 2.6rem; font-weight: 700; color: #e9d6a7; letter-spacing: 12px; text-shadow: 0 0 20px rgba(184, 148, 75, 0.2); }
+        .header .sub { color: #94887a; font-style: italic; font-size: 0.85rem; border-top: 1px solid #3a3126; padding-top: 10px; margin-top: 6px; letter-spacing: 1px; }
+
+        /* 卡片 */
+        .card { background: rgba(22, 18, 14, 0.92); border: 1px solid #3a3126; border-radius: 14px; padding: 20px 18px; margin-bottom: 14px; backdrop-filter: blur(2px); box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
+        .card-gold { border-color: #b8944b; border-width: 2px; }
+        .card-dark { background: rgba(12, 10, 8, 0.95); }
+
+        /* 按钮 */
+        .btn { display: block; width: 100%; text-align: left; background: #1e1914; border: 1px solid #3a3126; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; color: #d9d0c4; font-size: 0.95rem; cursor: pointer; transition: all 0.15s ease; line-height: 1.5; }
+        .btn:hover { background: #2d2620; border-color: #b8944b; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(184, 148, 75, 0.1); }
+        .btn:active { transform: translateY(0); }
+        .btn .tag { display: inline-block; padding: 2px 14px; border-radius: 30px; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.5px; margin-right: 10px; vertical-align: middle; }
+        .tag-green { background: #166534; color: #e2f2e2; }
+        .tag-blue { background: #1D4ED8; color: #e2ecff; }
+        .tag-red { background: #B91C1C; color: #ffe2e2; }
+        .tag-purple { background: #6D28D9; color: #ede2ff; }
+        .tag-yellow { background: #92400e; color: #fff2d6; }
+        .tag-gold { background: #b8944b; color: #1a150e; }
+        .btn .hint { display: block; font-size: 0.8rem; color: #8a7e6e; margin-top: 2px; padding-left: 4px; }
+
+        /* 故事正文 */
+        .story { font-size: 1rem; line-height: 1.9; color: #d4cbbc; margin-bottom: 6px; }
+        .story p { margin-bottom: 12px; }
+        .story .action-line { border-top: 1px solid #3a3126; padding-top: 12px; margin-top: 8px; color: #b5a58a; font-size: 0.9rem; }
+        .story .action-line strong { color: #e9d6a7; }
+
+        /* HUD */
+        .hud { background: #100d0a; border-left: 4px solid #b8944b; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; margin: 14px 0 8px; color: #bfb4a4; }
+        .hud-row { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 2px; }
+        .hud-row .label { font-weight: 600; color: #a0907e; }
+        .badge { display: inline-block; padding: 2px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 700; }
+        .badge-green { background: #166534; color: #d4f0d4; }
+        .badge-blue { background: #1D4ED8; color: #d4e0ff; }
+        .badge-red { background: #B91C1C; color: #ffd4d4; }
+        .badge-yellow { background: #92400e; color: #ffedc4; }
+        .badge-purple { background: #6D28D9; color: #e6d4ff; }
+        .badge-gold { background: #b8944b; color: #1a150e; }
+
+        /* 行动按钮 */
+        .action-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+        .action-btn { background: #1a1612; border: 1px solid #3a3126; border-radius: 10px; padding: 13px 16px; color: #d4cbbc; font-size: 0.92rem; text-align: left; cursor: pointer; transition: 0.12s; line-height: 1.4; }
+        .action-btn:hover { background: #2a221c; border-color: #b8944b; }
+        .action-btn .arrow { color: #b8944b; margin-right: 8px; }
+
+        /* 输入区 */
+        .input-area { display: flex; gap: 10px; margin-top: 16px; }
+        .input-area input { flex: 1; background: #14100c; border: 1px solid #3a3126; border-radius: 10px; padding: 13px 16px; color: #d9d0c4; font-size: 0.95rem; outline: none; transition: 0.12s; }
+        .input-area input:focus { border-color: #b8944b; box-shadow: 0 0 20px rgba(184, 148, 75, 0.06); }
+        .input-area input::placeholder { color: #5a5042; }
+        .input-area button { background: #b8944b; border: none; border-radius: 10px; padding: 13px 28px; font-weight: 700; color: #1a150e; font-size: 0.95rem; cursor: pointer; transition: 0.12s; white-space: nowrap; }
+        .input-area button:hover { background: #d4b06a; box-shadow: 0 0 24px rgba(184, 148, 75, 0.2); }
+
+        /* 状态条 */
+        .status-bar { background: #100d0a; border: 1px solid #2a241d; border-radius: 10px; padding: 10px 16px; font-size: 0.8rem; color: #8a7e6e; margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+        .status-bar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b8944b; flex-shrink: 0; }
+
+        /* 辅助 */
+        .divider { border: none; border-top: 1px solid #2a241d; margin: 14px 0 10px; opacity: 0.5; }
+        .text-muted { color: #7a6e5d; font-size: 0.8rem; }
+        .text-center { text-align: center; }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 2rem; letter-spacing: 6px; }
+            .card { padding: 16px 12px; }
+            .btn { font-size: 0.88rem; padding: 12px 14px; }
+            .input-area button { padding: 13px 18px; }
+            .action-btn { font-size: 0.85rem; padding: 11px 14px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- 头部 -->
+    <div class="header">
+        <h1>⚔️ 斗罗</h1>
+        <div class="sub">「这一次，原著只是过去。你进去以后真正做过的事情，会留下来。」</div>
+    </div>
+    <!-- 动态内容 -->
+    <div id="content"></div>
+    <!-- 状态条 -->
+    <div id="statusBar" class="status-bar">
+        <span class="dot"></span>
+        <span id="statusText">欢迎来到斗罗大陆</span>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// 核心状态
+// ============================================================
+const S = { mode: null, entry: null, identity: null, gameStarted: false };
+const DOM = { content: document.getElementById('content'), status: document.getElementById('statusText') };
+function render(html) { DOM.content.innerHTML = html; }
+function setStatus(msg) { DOM.status.textContent = msg; }
+
+// ============================================================
+// 模式选择
+// ============================================================
+function renderMode() {
+    render(`
+        <div class="card card-gold">
+            <div style="font-size:1.1rem; font-weight:600; margin-bottom:14px; color:#e9d6a7;">✦ 选择你的体验模式</div>
+            <button class="btn" onclick="pickMode('1')"><span class="tag tag-green">① 爽玩 · 推荐</span>机会更多、反馈更快，聪明计划会得到真实回报。<span class="hint">代价和失败仍然存在，但不会故意卡你。</span></button>
+            <button class="btn" onclick="pickMode('2')"><span class="tag tag-blue">② 沉浸</span>愿望与世界约束平衡，机会、关系、资源按自然发展。<span class="hint">适合想认真体验斗罗世界的玩家。</span></button>
+            <button class="btn" onclick="pickMode('3')"><span class="tag tag-red">③ 硬核</span>身份、信息、资源、时间、伤势更加严格。<span class="hint">世界不会主动照顾你，每一步都要谨慎。</span></button>
+            <hr class="divider">
+            <div class="text-muted text-center">回复 1 / 2 / 3 · 或输入「开始」默认使用 ① 爽玩</div>
+        </div>
+    `);
+    setStatus('请选择你的体验模式');
+}
+
+// ============================================================
+// 入口 + 身份选择
+// ============================================================
+function renderEntry() {
+    render(`
+        <div class="card card-gold">
+            <div style="font-size:1.1rem; font-weight:600; color:#e9d6a7; margin-bottom:14px;">✦ 选择踏入斗罗大陆的那一天</div>
+            <button class="btn" onclick="pickEntry('1')"><span class="tag tag-green">① 圣魂村觉醒前夜 · 推荐</span>身份、武魂、命运都还没有落定。<span class="hint">从破旧村落的木屋和月光开始。</span></button>
+            <button class="btn" onclick="pickEntry('2')"><span class="tag tag-blue">② 史莱克学院入学初试</span>怪物、考核、竞争、第一次并肩作战。<span class="hint">知道怪物名单，不等于能通过考核。</span></button>
+            <button class="btn" onclick="pickEntry('3')"><span class="tag tag-red">③ 魂师大赛与武魂殿乱世</span>团队、战术、帝国、武魂殿阴谋。<span class="hint">世界不会等你。</span></button>
+            <button class="btn" onclick="pickEntry('4')"><span class="tag tag-yellow">④ 自定义时间点</span>自行描述你想要的起点。<span class="hint">合理即可。</span></button>
+            <hr class="divider">
+            <div style="font-weight:600; color:#c8b08a; margin-bottom:10px;">✦ 选择身份</div>
+            <button class="btn" onclick="pickIdentity('A')"><span class="tag tag-purple">A 唐三</span>保留他的经历与未来信息优势。<span class="hint">双生武魂、玄天功、暗器手法。</span></button>
+            <button class="btn" onclick="pickIdentity('B')"><span class="tag tag-purple">B 小舞</span>十万年魂兽化形的秘密。<span class="hint">从与史莱克的相遇中开始。</span></button>
+            <button class="btn" onclick="pickIdentity('C')"><span class="tag tag-gold">C 原创魂师 · 推荐</span>没有主角光环，真正走自己的路。<span class="hint">自由玩家的首选。</span></button>
+            <button class="btn" onclick="pickIdentity('D')"><span class="tag tag-purple">D 戴沐白</span>星罗帝国皇位竞争。<span class="hint">邪眸白虎的宿命。</span></button>
+            <button class="btn" onclick="pickIdentity('E')"><span class="tag tag-purple">E 宗门子弟</span>家族期望与武魂传承。<span class="hint">既有资源，也有约束。</span></button>
+            <button class="btn" onclick="pickIdentity('F')"><span class="tag tag-yellow">F 普通人 / 平民</span>不能修炼不等于没有成长。<span class="hint">交易、情报、观察、依附，都是路线。</span></button>
+            <button class="btn" onclick="pickIdentity('G')"><span class="tag tag-gold">G 自定义身份</span>描述你想要的角色。<span class="hint">合理即可。</span></button>
+            <hr class="divider">
+            <div class="text-muted text-center">回复如 "1A" "2C" "3D" · 或直接描述你的玩法</div>
+        </div>
+    `);
+    setStatus('请选择入口与身份');
+}
+
+// ============================================================
+// 游戏主界面 · 第一幕（唐三 · 圣魂村）
+// ============================================================
+function renderGame() {
+    const story = `
+        <p>夜风从圣魂村西边的山坳里灌下来，带着泥土和干草的气味。你坐在自家木屋门槛上，膝盖上摊着一本翻旧了的手抄本，纸页边角被月光照得发白。</p>
+        <p>屋里传来唐昊翻身时床板吱呀的响声，然后是一声闷闷的咳嗽。</p>
+        <p>你刚才又在后山练了半个时辰的玄天功，气感比昨晚强了一点，但还不够——手腕内侧那道经脉仍然像卡着一粒沙子，冲不过去。</p>
+        <p>老杰克白天来敲过门，说明早素云涛大师到村口老槐树下主持觉醒仪式，村里满六岁的孩子都要去。</p>
+        <p>你低头看了看自己的双手。这双手练过暗器、搓过药草、捏过锤柄。明天，它们会被一块石头照出武魂。</p>
+        <p>你不知道自己会是什么。但你知道——唐昊今晚没有喝酒，他在等你先开口问他。</p>
+    `;
+    const hud = `
+        <div class="hud">
+            <div class="hud-row"><span class="label">🟤 斗罗</span> 圣魂村 · 夜 · 木屋门槛</div>
+            <div class="hud-row"><span class="badge badge-green">● 身体正常</span><span>魂力 0 · 尚未觉醒</span><span>金魂币 0</span></div>
+        </div>
+    `;
+    const actions = `
+        <div class="action-grid">
+            <button class="action-btn" onclick="doAction('回头叫一声“爸”，问他明天会不会去看觉醒仪式')"><span class="arrow">➜</span> 回头叫一声“爸”，问他明天会不会去看觉醒仪式</button>
+            <button class="action-btn" onclick="doAction('继续在院子里练一会儿玄天功，趁觉醒前再试一次冲脉')"><span class="arrow">➜</span> 继续在院子里练玄天功，再试一次冲脉</button>
+            <button class="action-btn" onclick="doAction('出门去村口老槐树下看一眼，素云涛明天站的地方到底是什么样')"><span class="arrow">➜</span> 出门去村口老槐树下看一眼</button>
+        </div>
+        <div class="input-area">
+            <input type="text" id="freeInput" placeholder="输入你的行动..." autofocus>
+            <button onclick="submitFree()">行动</button>
+        </div>
+        <hr class="divider">
+        <div class="text-muted text-center">—— 自由输入任何行动，世界会真实回应 ——</div>
+    `;
+    render(`
+        <div class="card" id="gameCard">
+            <div class="story" id="storyArea">${story}</div>
+            ${hud}
+            ${actions}
+        </div>
+    `);
+    setStatus('📍 圣魂村 · 觉醒前夜');
+    S.gameStarted = true;
+    setTimeout(() => { const inp = document.getElementById('freeInput'); if (inp) inp.focus(); }, 200);
+}
+
+// ============================================================
+// 全局函数
+// ============================================================
+window.pickMode = function(m) { S.mode = m; renderEntry(); setStatus('已选模式，请选择入口与身份'); };
+window.pickEntry = function(e) { S.entry = e; if (S.identity) startGame(); else setStatus('请选择身份 (A-G)'); };
+window.pickIdentity = function(id) { S.identity = id; if (S.entry) startGame(); else setStatus('请选择入口 (1-4)'); };
+window.startGame = function() { renderGame(); };
+
+// ============================================================
+// 行动反馈
+// ============================================================
+const responseMap = {
+    '回头叫一声“爸”，问他明天会不会去看觉醒仪式': '唐昊沉默了一会儿，翻了个身背对你：“不去。没什么可看的。”他的声音不像生气，更像在忍着什么。你注意到他的手在被子下攥了一下。',
+    '继续在院子里练一会儿玄天功，趁觉醒前再试一次冲脉': '你站定，闭眼提气。暖意顺着经脉涌向手腕，那粒“沙子”微微松动——一股热流冲过指尖。虽然只通了一丝，但比白天好了不少。你感觉明天可能会不一样。',
+    '出门去村口老槐树下看一眼，素云涛明天站的地方到底是什么样': '月光把老槐树的影子拉得很长。你站在那片空地上，地面被踩得很平。明天觉醒石会放在那块最亮的青石板上。远处传来一声狗叫，村子很安静。'
+};
+
+window.doAction = function(action) {
+    const storyArea = document.getElementById('storyArea');
+    if (!storyArea) return;
+    const reply = responseMap[action] || '你做了那个决定。夜风继续吹，圣魂村的夜晚很安静。事情正在发生，变化才刚刚开始。';
+    const p = document.createElement('p');
+    p.className = 'action-line';
+    p.innerHTML = `<strong>⚔ 你：</strong>${action}<br><span style="color:#d4cbbc;">${reply}</span>`;
+    storyArea.appendChild(p);
+    const card = document.getElementById('gameCard');
+    if (card) card.scrollTop = card.scrollHeight;
+    setStatus('✔ 行动已记录');
+};
+
+window.submitFree = function() {
+    const inp = document.getElementById('freeInput');
+    if (!inp || !inp.value.trim()) return;
+    const txt = inp.value.trim();
+    inp.value = '';
+    window.doAction(txt);
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        const inp = document.getElementById('freeInput');
+        if (inp && document.activeElement === inp) { e.preventDefault(); window.submitFree(); }
+    }
+});
+
+// ============================================================
+// 启动
+// ============================================================
+renderMode();
+setStatus('欢迎来到斗罗大陆 · 请选择模式');
+</script>
+</body>
+</html>
